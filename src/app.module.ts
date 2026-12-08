@@ -16,22 +16,15 @@ import { User } from './users/user.entity';
 
 
 @Module({
-  imports: [TypeOrmModule.forRoot({
+  imports: [
+    ConfigModule.forRoot(), 
+    TypeOrmModule.forRoot({
     type: "better-sqlite3",
     database: "db.sqlite",
     entities: [User],
     synchronize: true,
     autoLoadEntities: true
-  }),MailModule.forRootAsync({
-      useFactory: () => ({
-        transport: process.env.SMTP_URL ? new SmtpTransport({ url: process.env.SMTP_URL }) : new LogMailTransport(),
-        templates: new FileTemplateEngine({ dir: join(__dirname, 'mail/templates') }),
-        from: 'Accounts <accounts@example.com>',
-        emailVerification: { url: `${process.env.APP_URL}/verify-email` },
-        passwordReset: { url: `${process.env.APP_URL}/reset-password` },
-      }),
-    }),
-    ConfigModule.forRoot(), 
+  }),
     AuthenticationModule.forRoot({
       session: {
         absoluteTtl: '14d',
