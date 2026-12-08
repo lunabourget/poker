@@ -9,11 +9,9 @@ export class CreateTablesDto {
     @IsString({always: true})
     name: string
 
-    nb_players: number
+    @IsNumber()
+    nb_players: number = 2
 
-    nb_max_players: number
-
-    players: User[] = []
-
-    deck: Cards[] = []
+    @IsNumber()
+    nb_max_players: number = 10
 }

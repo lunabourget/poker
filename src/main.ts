@@ -4,7 +4,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // registerGlobals(app);
+  registerGlobals(app);
   await app.listen(process.env.PORT ?? 6565);
 }
 void bootstrap();

@@ -17,7 +17,7 @@ export class PartyTablesService {
     }
 
     create(dto : CreateTablesDto) {
-        this.partyTables.push({...dto, deck : this.deckService.create()});
+        this.partyTables.push({...dto, players: [], deck : this.deckService.create()});
     }
 
     findAll() {

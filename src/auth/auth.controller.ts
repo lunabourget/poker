@@ -10,14 +10,12 @@ export class AuthController {
     constructor(
     private readonly credentialsService: CredentialsService,
     private readonly signInService: SignInService,
-    private readonly emailVerificationService: EmailVerificationService,
     ) {}
 
     @Post('sign-up')
     async signUp(@Body() body: SignUpDto) {
     const user = await this.credentialsService.register(body.email, body.password);
     await this.signInService.signIn(user.id, { method: 'password' });
-    await this.emailVerificationService.send(user);
     return user;
     }
 
