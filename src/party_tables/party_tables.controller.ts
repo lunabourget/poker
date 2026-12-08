@@ -25,7 +25,7 @@ export class PartyTablesController {
     // see all party_tables
     @Get()
     findAll() {
-        return this.partyTablesService.partyTable;
+        return this.partyTablesService.findAll();
     }
 
     // found 1 party_tables by id

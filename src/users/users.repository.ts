@@ -19,8 +19,7 @@ export class UsersRepository {
     email: string,
     { passwordHash = null, emailVerified = false }: { passwordHash?: string | null; emailVerified?: boolean } = {},
   ): Promise<User> {
-    const row: UserRow = { id: randomUUID(), email: normalize(email), emailVerified,  //roles: ['customer']
-      passwordHash };
+    const row: UserRow = { id: randomUUID(), email: normalize(email), emailVerified, passwordHash };
     this.rows.set(row.id, row);
     return toUser(row);
   }
@@ -76,6 +75,5 @@ export class UsersRepository {
 
 // As the package passes addresses to handlers: an accent typed as two code points matches the stored one.
 const normalize = (email: string) => email.trim().normalize('NFC').toLowerCase();
-const toUser = ({ id, email, emailVerified, /*roles*/ }: UserRow): User => ({ id, email, emailVerified, //roles: [...roles] 
-  });
+const toUser = ({ id, email, emailVerified }: UserRow): User => ({ id, email, emailVerified });
 

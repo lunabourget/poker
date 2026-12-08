@@ -1,14 +1,16 @@
-// //user.entity.ts
-import { Entity, ManyToMany, OneToMany } from 'typeorm';
-import { Photo } from '../photos/photo.entity';
-
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 @Entity()
 export class User {
+    @PrimaryGeneratedColumn()
+    id: string;
 
-  @OneToMany(type => Photo, photo => photo.user)
-  photos: Photo[];
+    @Column()
+    email: string;
 
-   @ManyToMany(() => Cat)
-   @JoinTable()
-   //pets: Cat[]
+    @Column()
+    emailVerified: boolean;
+
+    @Column()
+    candies: number = 1000; // attention à l'indigestion
+
 }

@@ -12,14 +12,16 @@ import { UsersModule } from './users/users.module.js';
 import { FileTemplateEngine, LogMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
 import { join } from 'node:path';
 import {TypeOrmModule} from '@nestjs/typeorm';
+import { User } from './users/user.entity';
 
 
 @Module({
   imports: [TypeOrmModule.forRoot({
     type: "better-sqlite3",
     database: "db.sqlite",
-    entities: [],
-    synchronize: true
+    entities: [User],
+    synchronize: true,
+    autoLoadEntities: true
   }),MailModule.forRootAsync({
       useFactory: () => ({
         transport: process.env.SMTP_URL ? new SmtpTransport({ url: process.env.SMTP_URL }) : new LogMailTransport(),
@@ -41,12 +43,10 @@ import {TypeOrmModule} from '@nestjs/typeorm';
   ],
   controllers: [
     AppController, 
-    // CatsController, 
     PartyTablesController
   ],
   providers: [
     AppService,
-    // CatsService, 
     PartyTablesService,
     DeckService,
     CreateTablesDto,
