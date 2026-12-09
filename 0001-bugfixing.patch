@@ -1,0 +1,110 @@
+From e36d45c71863ca081230239b9d9eadac065c8a75 Mon Sep 17 00:00:00 2001
+From: Docusland <erwann.duclos@gmail.com>
+Date: Tue, 8 Dec 2026 17:02:42 +0100
+Subject: [PATCH] bugfixing
+
+---
+ src/auth/auth.controller.ts              |  2 --
+ src/deck/deck.service.ts                 | 10 ++++++----
+ src/main.ts                              |  2 +-
+ src/party_tables/create-tables.dto.ts    | 10 ++++------
+ src/party_tables/party_tables.service.ts |  2 +-
+ 5 files changed, 12 insertions(+), 14 deletions(-)
+
+diff --git a/src/auth/auth.controller.ts b/src/auth/auth.controller.ts
+index 0d173d1..c09036c 100644
+--- a/src/auth/auth.controller.ts
++++ b/src/auth/auth.controller.ts
+@@ -10,14 +10,12 @@ export class AuthController {
+     constructor(
+     private readonly credentialsService: CredentialsService,
+     private readonly signInService: SignInService,
+-    private readonly emailVerificationService: EmailVerificationService,
+     ) {}
+ 
+     @Post('sign-up')
+     async signUp(@Body() body: SignUpDto) {
+     const user = await this.credentialsService.register(body.email, body.password);
+     await this.signInService.signIn(user.id, { method: 'password' });
+-    await this.emailVerificationService.send(user);
+     return user;
+     }
+ 
+diff --git a/src/deck/deck.service.ts b/src/deck/deck.service.ts
+index 26e4653..b225830 100644
+--- a/src/deck/deck.service.ts
++++ b/src/deck/deck.service.ts
+@@ -4,17 +4,19 @@ import { Cards } from './cards.types';
+ @Injectable()
+ export class DeckService {
+     deck: Cards[] = [];
+-    id : number = 0
+-    power : number = 1
++    
++    
+     colors : string[] = ['HEARTS', 'SPADES', 'DIAMONDS', 'CLUBS']
+     symbols : string[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Ace']
+ 
+     create(): Cards[] {
+     //not sure about the power loop (not good so)
++    let id : number = 0
++    let power : number = 1
+     for (const color of this.colors) {
+       for (const symbol of this.symbols) {
+-        let power = this.power + 1
+-        let id = this.id + 1;
++        power = power + 1
++        id = id + 1;
+         this.deck.push({id, color, symbol, power});
+       }
+     }
+diff --git a/src/main.ts b/src/main.ts
+index fb56bf2..a9a3fdf 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -4,7 +4,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
+ 
+ async function bootstrap() {
+   const app = await NestFactory.create(AppModule);
+-  // registerGlobals(app);
++  registerGlobals(app);
+   await app.listen(process.env.PORT ?? 6565);
+ }
+ void bootstrap();
+diff --git a/src/party_tables/create-tables.dto.ts b/src/party_tables/create-tables.dto.ts
+index a9eb5ed..486d8f7 100644
+--- a/src/party_tables/create-tables.dto.ts
++++ b/src/party_tables/create-tables.dto.ts
+@@ -9,11 +9,9 @@ export class CreateTablesDto {
+     @IsString({always: true})
+     name: string
+ 
+-    nb_players: number
+-
+-    nb_max_players: number
+-
+-    players: User[] = []
++    @IsNumber()
++    nb_players: number = 2
+ 
+-    deck: Cards[] = []
++    @IsNumber()
++    nb_max_players: number = 10
+ }
+\ No newline at end of file
+diff --git a/src/party_tables/party_tables.service.ts b/src/party_tables/party_tables.service.ts
+index 48f9597..adc822b 100644
+--- a/src/party_tables/party_tables.service.ts
++++ b/src/party_tables/party_tables.service.ts
+@@ -17,7 +17,7 @@ export class PartyTablesService {
+     }
+ 
+     create(dto : CreateTablesDto) {
+-        this.partyTables.push({...dto, deck : this.deckService.create()});
++        this.partyTables.push({...dto, players: [], deck : this.deckService.create()});
+     }
+ 
+     findAll() {
+-- 
+2.47.3
+
