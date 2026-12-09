@@ -6,7 +6,14 @@ export type PartyTable = {
     name: string,
     nb_players:number,
     nb_max_players:number,
-    players: User[],
+    players: Player[],
     deck: Cards[] ,
+    board: Cards[],
+    dealerIndex: number | null;
+
 
 }
+
+export type Player = User & {
+    hand: Cards[];
+};

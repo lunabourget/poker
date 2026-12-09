@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, UsePipes } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpException, HttpStatus, NotFoundException, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { PartyTablesService } from './party_tables.service';
 import { DeckService } from '../deck/deck.service';
 import { CreateTablesDto } from './create-tables.dto';
@@ -30,10 +30,10 @@ export class PartyTablesController {
     }
 
     // join party_tables
-    @Get('join')
+    @Post('join/:id')
     @HttpCode(HttpStatus.OK)
-    joinPartyTable(@Param('id') id: number) {
-        return this.partyTablesService.join(id);
+    joinPartyTable(@Param('id', ParseIntPipe) id: number) {
+    return this.partyTablesService.join(id);
     }
 
     // leave party_tables
@@ -85,14 +85,57 @@ export class PartyTablesController {
     }
 
     // distribuer 2 cartes à chaque joueur
+    @Post(':id/deal')
+    @HttpCode(HttpStatus.OK)
+    dealCards(@Param('id', ParseIntPipe) id: number) {
+    const table = this.partyTablesService.getOneById(id);
+
+    if (!table) {
+        throw new NotFoundException(`Table ${id} introuvable.`);
+    }
+
+    if (table.players.length === 0) {
+        throw new HttpException('Aucun joueur à la table.', HttpStatus.BAD_REQUEST);
+    }
+
+    this.partyTablesService.dealCards(table.deck, table.players);
+    return table.players;
+    }
+
+    // showboard
+    @Get(':id/board')
+    showBoard(@Param('id', ParseIntPipe) id: number) {
+        return this.partyTablesService.showBoard(id);
+    }
 
     // poser 1 carte sur le terrain
+    @Post(':id/board/card')
+    @HttpCode(HttpStatus.OK)
+    addBoardCard(@Param('id', ParseIntPipe) id: number) {
+        this.deckService.burn()
+        return this.partyTablesService.addCardBoard(id);
+    }
 
-    // donner la grosse blinde à un joueur
+    // flop
+    @Post(':id/board/flop')
+    @HttpCode(HttpStatus.OK)
+    addFlopBoard(@Param('id', ParseIntPipe) id: number) {
+        this.deckService.burn()
+        return this.partyTablesService.addFlopBoard(id);
+    }
 
-    // donner la petite blinde à un joueur
+    // ordre des blindes
+    @Post(':id/next-hand')
+    @HttpCode(HttpStatus.OK)
+    nextHand(@Param('id', ParseIntPipe) id: number) {
+    return this.partyTablesService.startNextHand(id);
+    }
 
-    // faire passer une blinde d'un joueur à un autre
+    @Post(':id/start')
+    @HttpCode(HttpStatus.OK)
+    startGame(@Param('id', ParseIntPipe) id: number) {
+        return this.partyTablesService.startGame(id);
+    }
 
     // se coucher
 
@@ -102,5 +145,5 @@ export class PartyTablesController {
 
     // suivre
 
-    
+
 }

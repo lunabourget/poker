@@ -1,23 +1,23 @@
 
 import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
-import { EmailVerificationService, Public, SignInService } from '@nestjs/authentication';
+import { Public, SignInService } from '@nestjs/authentication';
 import { SignInDto, SignUpDto } from './auth.dto.js';
 import { CredentialsService } from './credentials.service.js';
 
 @Public()
 @Controller('auth')
 export class AuthController {
-    constructor(
-    private readonly credentialsService: CredentialsService,
-    private readonly signInService: SignInService,
-    ) {}
+  constructor(
+  private readonly credentialsService: CredentialsService,
+  private readonly signInService: SignInService,
+  ) {}
 
-    @Post('sign-up')
-    async signUp(@Body() body: SignUpDto) {
-    const user = await this.credentialsService.register(body.email, body.password);
-    await this.signInService.signIn(user.id, { method: 'password' });
-    return user;
-    }
+  @Post('sign-up')
+  async signUp(@Body() body: SignUpDto) {
+  const user = await this.credentialsService.register(body.email, body.password);
+  await this.signInService.signIn(user.id, { method: 'password' });
+  return user;
+  }
 
   @Post('sign-in')
   @HttpCode(200)
