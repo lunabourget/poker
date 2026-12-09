@@ -9,11 +9,8 @@ import { CreateTablesDto } from './party_tables/create-tables.dto';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
-import { FileTemplateEngine, LogMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
-import { join } from 'node:path';
 import {TypeOrmModule} from '@nestjs/typeorm';
-import { User } from './users/user.entity';
-
+import { UserEntity } from './users/user.entity';
 
 @Module({
   imports: [
@@ -21,7 +18,7 @@ import { User } from './users/user.entity';
     TypeOrmModule.forRoot({
     type: "better-sqlite3",
     database: "db.sqlite",
-    entities: [User],
+    entities: [UserEntity],
     synchronize: true,
     autoLoadEntities: true
   }),
@@ -29,6 +26,12 @@ import { User } from './users/user.entity';
       session: {
         absoluteTtl: '14d',
         idleTtl: '3d'
+      },
+      accessToken: {
+      key: process.env.JWT_SECRET!,
+      issuer: 'https://api.example.com',
+      audience: 'mobile-app',
+      ttl: '6h',
       },
     }),
     UsersModule,
