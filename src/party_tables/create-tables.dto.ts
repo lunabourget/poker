@@ -1,6 +1,4 @@
 import { IsNumber, IsString } from "class-validator";
-import { Cards } from "../deck/cards.types";
-import { User } from "../users/user";
 
 export class CreateTablesDto {
     @IsNumber()

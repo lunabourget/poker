@@ -4,16 +4,13 @@ import { Cards } from './cards.types';
 @Injectable()
 export class DeckService {
     deck: Cards[] = [];
-    
-    
     colors : string[] = ['HEARTS', 'SPADES', 'DIAMONDS', 'CLUBS']
     symbols : string[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Ace']
 
     create(): Cards[] {
-    //not sure about the power loop (not good so)
     let id : number = 0
-    let power : number = 1
     for (const color of this.colors) {
+      let power : number = 1
       for (const symbol of this.symbols) {
         power = power + 1
         id = id + 1;
