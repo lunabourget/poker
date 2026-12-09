@@ -2,6 +2,9 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { User } from './user.js';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UserEntity } from './user.entity.js';
 
 interface UserRow extends User {
   passwordHash: string | null;
@@ -13,67 +16,119 @@ interface UserRow extends User {
  */
 @Injectable()
 export class UsersRepository {
-  private readonly rows = new Map<string, UserRow>();
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly repository: Repository<UserEntity>,
+  ) {}
 
   async create(
-    email: string,
-    { passwordHash = null, emailVerified = false }: { passwordHash?: string | null; emailVerified?: boolean } = {},
+  email: string,
+  {
+    passwordHash = null,
+    emailVerified = false,
+  }: {
+    passwordHash?: string | null;
+    emailVerified?: boolean;
+  } = {},
   ): Promise<User> {
-    const row: UserRow = { id: randomUUID(), email: normalize(email), emailVerified, passwordHash };
-    this.rows.set(row.id, row);
-    return toUser(row);
+    const entity = this.repository.create({
+      id: randomUUID(),
+      email: normalize(email),
+      emailVerified,
+      passwordHash,
+      candies: 1000,
+    });
+
+    const saved = await this.repository.save(entity);
+    return toUser(saved);
   }
 
   async findById(id: string): Promise<User | null> {
-    const row = this.rows.get(id);
-    return row ? toUser(row) : null;
+    const entity = await this.repository.findOne({
+    where: { id },
+    });
+      return entity ? toUser(entity) : null;
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const row = this.findRow(email);
-    return row ? toUser(row) : null;
+  const entity = await this.repository.findOne({
+    where: { email: normalize(email) },
+  });
+
+    return entity ? toUser(entity) : null;
   }
 
   /** For password sign-in only. */
-  async findCredentials(email: string): Promise<{ user: User; passwordHash: string | null } | null> {
-    const row = this.findRow(email);
-    return row ? { user: toUser(row), passwordHash: row.passwordHash } : null;
-  }
+  async findCredentials(
+  email: string,
+  ): Promise<{ user: User; passwordHash: string | null } | null> {
+    const entity = await this.repository.findOne({
+      where: { email: normalize(email) },
+    });
 
-  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
-    const row = this.rows.get(id);
-    if (row) {
-      row.passwordHash = passwordHash;
-    }
-  }
-
-  async updateEmail(id: string, email: string): Promise<User | null> {
-    const row = this.rows.get(id);
-    if (!row) {
+    if (!entity) {
       return null;
     }
-    row.email = normalize(email);
-    row.emailVerified = false; // nobody has proven the new address yet
-    return toUser(row);
+
+    return {
+      user: toUser(entity),
+      passwordHash: entity.passwordHash,
+    };
   }
 
-  private findRow(email: string) {
-    const normalized = normalize(email);
-    return [...this.rows.values()].find((row) => row.email === normalized);
+  async updatePasswordHash(
+  id: string,
+  passwordHash: string,
+  ): Promise<void> {
+    await this.repository.update({ id }, { passwordHash });
+  }
+
+  async updateEmail(
+  id: string,
+  email: string,
+  ): Promise<User | null> {
+    await this.repository.update(
+      { id },
+      {
+        email: normalize(email),
+        emailVerified: false,
+      },
+    );
+
+  return this.findById(id);
   }
   
-  async markEmailVerified(id: string, email: string): Promise<boolean> {
-  const row = this.rows.get(id);
-  if (!row || row.email !== normalize(email)) {
-    return false;
+  async markEmailVerified(
+    id: string,
+    email: string,
+  ): Promise<boolean> {
+    const entity = await this.repository.findOne({
+      where: {
+        id,
+        email: normalize(email),
+      },
+    });
+
+    if (!entity) {
+      return false;
+    }
+
+    await this.repository.update(
+      { id },
+      { emailVerified: true },
+    );
+
+    return true;
   }
-  row.emailVerified = true;
-  return true;
-}
 
 }
 
 // As the package passes addresses to handlers: an accent typed as two code points matches the stored one.
 const normalize = (email: string) => email.trim().normalize('NFC').toLowerCase();
-const toUser = ({ id, email, emailVerified }: UserRow): User => ({ id, email, emailVerified });
-
+const toUser = (
+  entity: UserEntity,
+): User => ({
+  id: entity.id,
+  email: entity.email,
+  emailVerified: entity.emailVerified,
+});

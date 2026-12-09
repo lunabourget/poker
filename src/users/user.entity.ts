@@ -1,16 +1,19 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, PrimaryColumn } from 'typeorm';
+
 @Entity()
-export class User {
-    @PrimaryGeneratedColumn()
-    id: string;
+export class UserEntity {
+  @PrimaryColumn({ type: 'text' })
+  id: string;
 
-    @Column()
-    email: string;
+  @Column({ unique: true })
+  email: string;
 
-    @Column()
-    emailVerified: boolean;
+  @Column({ default: false })
+  emailVerified: boolean;
 
-    @Column()
-    candies: number = 1000; // attention à l'indigestion
+  @Column({ type: 'text', nullable: true })
+  passwordHash: string | null;
 
+  @Column({ default: 1000 })
+  candies: number; // attention à l'indigestion
 }
